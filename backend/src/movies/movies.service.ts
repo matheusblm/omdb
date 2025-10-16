@@ -46,30 +46,43 @@ export class MoviesService {
     }
   }
 
-  async searchMovies(title: string): Promise<any[]> {
+  async searchMovies(title: string, page: number = 1): Promise<{movies: any[], totalResults: string}> {
     try {
       const response = await axios.get(
-        `${this.baseUrl}&s=${encodeURIComponent(title)}&plot=full&page=2`,
+        `${this.baseUrl}&s=${encodeURIComponent(title)}&plot=full&page=${page}`,
       );
-      return response.data.Search || [];
+      
+      if (response.data.Response === 'False') {
+        throw new Error(response.data.Error || 'No movies found');
+      }
+      
+      return {
+        movies: response.data.Search || [],
+        totalResults: response.data.totalResults || '0'
+      };
     } catch (error) {
       throw new Error(`Failed to get movie by title: ${error.message}`);
     }
   }
 
-  async getMovieByTitle(title: string) {
+  async getMovieByTitle(title: string, page: number = 1) {
     try {
-      const response = await this.searchMovies(title);
-      const formattedResponse = response.map((movie: any) => ({
-        title: movie.Title,
-        imdbID: movie.imdbID,
-        year: parseInt(movie.Year),
-        poster: movie.Poster,
-      }));
+      const response = await this.searchMovies(title, page);
+      const formattedResponse = response.movies.map((movie: any) => {
+        const isFavorite = this.favorites.some(fav => fav.imdbID === movie.imdbID);
+        return {
+          title: movie.Title,
+          imdbID: movie.imdbID,
+          year: parseInt(movie.Year),
+          poster: movie.Poster,
+          isFavorite,
+        };
+      });
       return {
         data: {
           movies: formattedResponse,
           count: formattedResponse.length,
+          totalResults: response.totalResults,
         },
       };
     } catch (error) {
@@ -111,14 +124,22 @@ export class MoviesService {
     };
   }
 
-  getFavorites() {
+  getFavorites(page: number = 1, pageSize: number = 10) {
     if (this.favorites.length === 0) {
       throw new HttpException('No favorites found', HttpStatus.NOT_FOUND);
     }
+    
+    const startIndex = (page - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    const paginatedFavorites = this.favorites.slice(startIndex, endIndex);
+    
     return {
       data: {
-        favorites: Array.from(this.favorites),
-        count: this.favorites.length,
+        favorites: paginatedFavorites,
+        count: paginatedFavorites.length,
+        totalResults: this.favorites.length.toString(),
+        currentPage: page,
+        totalPages: Math.ceil(this.favorites.length / pageSize),
       },
     };
   }

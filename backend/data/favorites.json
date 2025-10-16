@@ -1,1 +1,90 @@
-[]
+[
+  {
+    "title": "Test Movie",
+    "imdbID": "tt1234567",
+    "year": 2023,
+    "poster": "http://example.com/poster.jpg"
+  },
+  {
+    "title": "The Matrix Revolutions",
+    "imdbID": "tt0242653",
+    "year": 2003,
+    "poster": "https://m.media-amazon.com/images/M/MV5BMmNmMTEzODQtNmExMS00OGUxLWFkNTItMTM3NzBlNDk0YWU5XkEyXkFqcGc@._V1_SX300.jpg"
+  },
+  {
+    "title": "The Matrix Resurrections",
+    "imdbID": "tt10838180",
+    "year": 2021,
+    "poster": "https://m.media-amazon.com/images/M/MV5BMDMyNDIzYzMtZTMyMy00NjUyLWI3Y2MtYzYzOGE1NzQ1MTBiXkEyXkFqcGc@._V1_SX300.jpg"
+  },
+  {
+    "title": "Making 'The Matrix'",
+    "imdbID": "tt0365467",
+    "year": 1999,
+    "poster": "https://m.media-amazon.com/images/M/MV5BOTZjYThlYjktMzI1Ny00ZTQ1LWEzYTYtMTQ2NzU5ZDc1MGIwXkEyXkFqcGc@._V1_SX300.jpg"
+  },
+  {
+    "title": "The Matrix Reloaded",
+    "imdbID": "tt0234215",
+    "year": 2003,
+    "poster": "https://m.media-amazon.com/images/M/MV5BNjAxYjkxNjktYTU0YS00NjFhLWIyMDEtMzEzMTJjMzRkMzQ1XkEyXkFqcGc@._V1_SX300.jpg"
+  },
+  {
+    "title": "The Matrix",
+    "imdbID": "tt0133093",
+    "year": 1999,
+    "poster": "https://m.media-amazon.com/images/M/MV5BN2NmN2VhMTQtMDNiOS00NDlhLTliMjgtODE2ZTY0ODQyNDRhXkEyXkFqcGc@._V1_SX300.jpg"
+  },
+  {
+    "title": "The Matrix Revisited",
+    "imdbID": "tt0295432",
+    "year": 2001,
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTkzNjg3NjE4N15BMl5BanBnXkFtZTgwNTc3NTAwNzE@._V1_SX300.jpg"
+  },
+  {
+    "title": "The Matrix Recalibrated",
+    "imdbID": "tt0410519",
+    "year": 2004,
+    "poster": "https://m.media-amazon.com/images/M/MV5BODE1NWM0NmYtMmM1Ny00OTg3LWE3YWUtOTJhMzVkNWEzOGI0XkEyXkFqcGdeQXVyODA1NjQ0OTY@._V1_SX300.jpg"
+  },
+  {
+    "title": "Matrix: Generation",
+    "imdbID": "tt30849138",
+    "year": 2024,
+    "poster": "https://m.media-amazon.com/images/M/MV5BMmQ4NTY4NDgtY2ZlMi00MzQxLWJjMmUtZWU0ZjNmMWE0OTc1XkEyXkFqcGc@._V1_SX300.jpg"
+  },
+  {
+    "title": "Sex Files: Sexual Matrix",
+    "imdbID": "tt0224086",
+    "year": 2000,
+    "poster": "N/A"
+  },
+  {
+    "title": "A Glitch in the Matrix",
+    "imdbID": "tt9847360",
+    "year": 2021,
+    "poster": "https://m.media-amazon.com/images/M/MV5BYmU0NzFhYmEtMmUzNC00MjQ1LTg3NTctZDdlZmVlY2MzMDQzXkEyXkFqcGc@._V1_SX300.jpg",
+    "isFavorite": false
+  },
+  {
+    "title": "The Matrix: Path of Neo",
+    "imdbID": "tt0451118",
+    "year": 2005,
+    "poster": "https://m.media-amazon.com/images/M/MV5BZGFiNGU4MjEtODM2ZC00OTg0LThkNmEtZTBlN2FkMmFjOWYzXkEyXkFqcGdeQXVyNTEwNDY2MjU@._V1_SX300.jpg",
+    "isFavorite": false
+  },
+  {
+    "title": "Armitage III: Dual Matrix",
+    "imdbID": "tt0303678",
+    "year": 2002,
+    "poster": "https://m.media-amazon.com/images/M/MV5BOTUwOTY3Mjg1MF5BMl5BanBnXkFtZTcwODI2MTAyMQ@@._V1_SX300.jpg",
+    "isFavorite": false
+  },
+  {
+    "title": "Sex and the Matrix",
+    "imdbID": "tt0274085",
+    "year": 2000,
+    "poster": "https://m.media-amazon.com/images/M/MV5BYjBlMDFiODYtZmE2Ny00Y2JjLWIxYTAtMTRhYWQ1ZmM0OGE3XkEyXkFqcGdeQXVyNjQzNDI3NzY@._V1_SX300.jpg",
+    "isFavorite": false
+  }
+]

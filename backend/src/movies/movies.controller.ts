@@ -7,11 +7,12 @@ export class MoviesController {
   constructor(private readonly moviesService: MoviesService) {}
 
   @Get('search')
-  async searchMovies(@Query('q') query: string) {
+  async searchMovies(@Query('q') query: string, @Query('page') page?: string) {
     if (!query) {
       return new HttpException('Query is required', HttpStatus.BAD_REQUEST) 
     }
-    return await this.moviesService.getMovieByTitle(query);
+    const pageNumber = page ? parseInt(page, 10) : 1;
+    return await this.moviesService.getMovieByTitle(query, pageNumber);
   }
 
   @Post('favorites')
@@ -31,8 +32,9 @@ export class MoviesController {
   }
 
   @Get('favorites/list')
-  getFavorites() {
-    return this.moviesService.getFavorites();
+  getFavorites(@Query('page') page?: string) {
+    const pageNumber = page ? parseInt(page, 10) : 1;
+    return this.moviesService.getFavorites(pageNumber);
   }
 
 }

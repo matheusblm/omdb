@@ -30,6 +30,7 @@ describe('MoviesService', () => {
     it('should return movies when API call is successful', async () => {
       const mockResponse = {
         data: {
+          Response: 'True',
           Search: [
             {
               Title: 'Test Movie',
@@ -38,12 +39,16 @@ describe('MoviesService', () => {
               Poster: 'http://example.com/poster.jpg',
             },
           ],
+          totalResults: '154',
         },
       };
 
       mockedAxios.get.mockResolvedValueOnce(mockResponse);
       const result = await service.searchMovies('test');
-      expect(result).toEqual(mockResponse.data.Search);
+      expect(result).toEqual({
+        movies: mockResponse.data.Search,
+        totalResults: '154'
+      });
       expect(mockedAxios.get).toHaveBeenCalledWith(
         expect.stringContaining('s=test'),
       );
@@ -52,12 +57,17 @@ describe('MoviesService', () => {
     it('should return empty array when no movies found', async () => {
       const mockResponse = {
         data: {
+          Response: 'True',
           Search: undefined,
+          totalResults: '0',
         },
       };
       mockedAxios.get.mockResolvedValueOnce(mockResponse);
       const result = await service.searchMovies('nonexistent');
-      expect(result).toEqual([]);
+      expect(result).toEqual({
+        movies: [],
+        totalResults: '0'
+      });
     });
 
     it('should throw error when API call fails', async () => {
@@ -71,14 +81,17 @@ describe('MoviesService', () => {
 
   describe('getMovieByTitle', () => {
     it('should return formatted movies data', async () => {
-      const mockSearchResponse = [
-        {
-          Title: 'Test Movie',
-          imdbID: 'tt1234567',
-          Year: '2023',
-          Poster: 'http://example.com/poster.jpg',
-        },
-      ];
+      const mockSearchResponse = {
+        movies: [
+          {
+            Title: 'Test Movie',
+            imdbID: 'tt1234567',
+            Year: '2023',
+            Poster: 'http://example.com/poster.jpg',
+          },
+        ],
+        totalResults: '154'
+      };
       jest.spyOn(service, 'searchMovies').mockResolvedValueOnce(mockSearchResponse);
       const result = await service.getMovieByTitle('test');
       expect(result).toEqual({
@@ -89,9 +102,11 @@ describe('MoviesService', () => {
               imdbID: 'tt1234567',
               year: 2023,
               poster: 'http://example.com/poster.jpg',
+              isFavorite: false,
             },
           ],
           count: 1,
+          totalResults: '154',
         },
       });
     });
@@ -100,6 +115,33 @@ describe('MoviesService', () => {
       const errorMessage = 'API Error';
       jest.spyOn(service, 'searchMovies').mockRejectedValueOnce(new Error(errorMessage));
       await expect(service.getMovieByTitle('test')).rejects.toThrow(HttpException);
+    });
+
+    it('should return correct favorite status when movie is in favorites', async () => {
+      const mockSearchResponse = {
+        movies: [
+          {
+            Title: 'Test Movie',
+            imdbID: 'tt1234567',
+            Year: '2023',
+            Poster: 'http://example.com/poster.jpg',
+          },
+        ],
+        totalResults: '154'
+      };
+      
+      // Add movie to favorites first
+      const mockMovie = {
+        title: 'Test Movie',
+        imdbID: 'tt1234567',
+        year: 2023,
+        poster: 'http://example.com/poster.jpg',
+      };
+      service.addToFavorites(mockMovie);
+      
+      jest.spyOn(service, 'searchMovies').mockResolvedValueOnce(mockSearchResponse);
+      const result = await service.getMovieByTitle('test');
+      expect(result.data.movies[0].isFavorite).toBe(true);
     });
   });
 
@@ -171,6 +213,9 @@ describe('MoviesService', () => {
         data: {
           favorites: [mockMovie],
           count: 1,
+          totalResults: '1',
+          currentPage: 1,
+          totalPages: 1,
         },
       });
     });
@@ -191,6 +236,32 @@ describe('MoviesService', () => {
         poster: 'http://example.com/poster2.jpg',
       });
       expect((service as any).favorites).toHaveLength(1);
+    });
+
+    it('should return paginated results when page is specified', () => {
+      // Add multiple movies
+      const movies = [
+        { title: 'Movie 1', imdbID: 'tt1', year: 2023, poster: 'poster1.jpg' },
+        { title: 'Movie 2', imdbID: 'tt2', year: 2023, poster: 'poster2.jpg' },
+        { title: 'Movie 3', imdbID: 'tt3', year: 2023, poster: 'poster3.jpg' },
+        { title: 'Movie 4', imdbID: 'tt4', year: 2023, poster: 'poster4.jpg' },
+        { title: 'Movie 5', imdbID: 'tt5', year: 2023, poster: 'poster5.jpg' },
+        { title: 'Movie 6', imdbID: 'tt6', year: 2023, poster: 'poster6.jpg' },
+        { title: 'Movie 7', imdbID: 'tt7', year: 2023, poster: 'poster7.jpg' },
+        { title: 'Movie 8', imdbID: 'tt8', year: 2023, poster: 'poster8.jpg' },
+        { title: 'Movie 9', imdbID: 'tt9', year: 2023, poster: 'poster9.jpg' },
+        { title: 'Movie 10', imdbID: 'tt10', year: 2023, poster: 'poster10.jpg' },
+        { title: 'Movie 11', imdbID: 'tt11', year: 2023, poster: 'poster11.jpg' },
+      ];
+      
+      movies.forEach(movie => service.addToFavorites(movie));
+      
+      const result = service.getFavorites(2, 5);
+      expect(result.data.favorites).toHaveLength(5);
+      expect(result.data.totalResults).toBe('11');
+      expect(result.data.currentPage).toBe(2);
+      expect(result.data.totalPages).toBe(3);
+      expect(result.data.favorites[0].title).toBe('Movie 6');
     });
   });
 });
