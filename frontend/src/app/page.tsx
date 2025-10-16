@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useSearchMovies, useAddToFavorites, useRemoveFromFavorites, useFavoriteStatus } from '@/hooks/useMovies';
+import { useSearchMovies, useAddToFavorites, useRemoveFromFavorites, useFavorites } from '@/hooks/useMovies';
 import { Movie } from '@/types/movie';
 import SearchBar from '@/components/searchBar';
 import MovieCard from '@/components/MovieCard';
@@ -15,6 +15,7 @@ export default function SearchPage() {
   const [totalPages, setTotalPages] = useState(0);
 
   const { data: searchResults, isLoading, error } = useSearchMovies(searchQuery, searchEnabled);
+  const { data: favorites } = useFavorites();
   const addToFavorites = useAddToFavorites();
   const removeFromFavorites = useRemoveFromFavorites();
 
@@ -24,12 +25,13 @@ export default function SearchPage() {
   };
 
   const handleToggleFavorite = async (movie: Movie) => {
-    const isFavorite = useFavoriteStatus(movie.imdbID);
-    
+    const isFavorite = favorites?.data.favorites.some(fav => fav.imdbID === movie.imdbID) ?? false;
+      
     try {
       if (isFavorite) {
         await removeFromFavorites.mutateAsync(movie.imdbID);
       } else {
+        console.log('adding to favorites', movie);
         await addToFavorites.mutateAsync(movie);
       }
     } catch (error) {
@@ -88,7 +90,7 @@ export default function SearchPage() {
               <MovieCard
                 key={movie.imdbID}
                 movie={movie}
-                isFavorite={false}
+                isFavorite={favorites?.data.favorites.some(fav => fav.imdbID === movie.imdbID) ?? false}
                 onToggleFavorite={handleToggleFavorite}
               />
             ))}

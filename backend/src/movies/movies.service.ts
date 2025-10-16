@@ -49,7 +49,7 @@ export class MoviesService {
   async searchMovies(title: string): Promise<any[]> {
     try {
       const response = await axios.get(
-        `${this.baseUrl}&s=${encodeURIComponent(title)}&plot=full`,
+        `${this.baseUrl}&s=${encodeURIComponent(title)}&plot=full&page=2`,
       );
       return response.data.Search || [];
     } catch (error) {

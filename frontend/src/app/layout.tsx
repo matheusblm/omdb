@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Movie Search App",
+  title: "OMDb",
   description: "Search for movies and manage your favorites",
 };
 
