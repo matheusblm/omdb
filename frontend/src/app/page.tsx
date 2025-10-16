@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useSearchMovies, useAddToFavorites, useRemoveFromFavorites, useFavorites } from '@/hooks/useMovies';
+import { useSearchMovies, useAddToFavorites, useRemoveFromFavorites } from '@/hooks/useMovies';
 import { Movie } from '@/types/movie';
 import SearchBar from '@/components/searchBar';
 import MovieCard from '@/components/MovieCard';
@@ -12,23 +12,24 @@ export default function SearchPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchEnabled, setSearchEnabled] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(0);
 
-  const { data: searchResults, isLoading, error } = useSearchMovies(searchQuery, searchEnabled);
-  const { data: favorites } = useFavorites();
+  const { data: searchResults, isLoading } = useSearchMovies(searchQuery, currentPage, searchEnabled);
   const addToFavorites = useAddToFavorites();
   const removeFromFavorites = useRemoveFromFavorites();
+
+  const totalPages = searchResults?.data.totalResults 
+    ? Math.ceil(parseInt(searchResults.data.totalResults) / 10)
+    : 0;
 
   const handleSearch = (query: string) => {
     setSearchQuery(query);
     setSearchEnabled(true);
+    setCurrentPage(1); 
   };
 
   const handleToggleFavorite = async (movie: Movie) => {
-    const isFavorite = favorites?.data.favorites.some(fav => fav.imdbID === movie.imdbID) ?? false;
-      
     try {
-      if (isFavorite) {
+      if (movie.isFavorite) {
         await removeFromFavorites.mutateAsync(movie.imdbID);
       } else {
         console.log('adding to favorites', movie);
@@ -40,8 +41,8 @@ export default function SearchPage() {
   };
 
   const handlePageChange = (page: number) => {
-    if (searchQuery) {
-      console.log('page change', page);
+    if (searchQuery && page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } 
   };
@@ -78,7 +79,7 @@ export default function SearchPage() {
       {!isLoading && searchResults?.data.movies.length === 0 && searchQuery && (
         <div className="text-center py-12">
           <p className="text-xl text-muted-foreground">
-            No movies found for "{searchQuery}"
+            No movies found for &quot;{searchQuery}&quot;
           </p>
         </div>
       )}
@@ -90,7 +91,7 @@ export default function SearchPage() {
               <MovieCard
                 key={movie.imdbID}
                 movie={movie}
-                isFavorite={favorites?.data.favorites.some(fav => fav.imdbID === movie.imdbID) ?? false}
+                isFavorite={movie.isFavorite ?? false}
                 onToggleFavorite={handleToggleFavorite}
               />
             ))}

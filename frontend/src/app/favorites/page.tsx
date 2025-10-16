@@ -1,7 +1,9 @@
 
 "use client";
 
+import { useState } from "react";
 import MovieCard from "@/components/MovieCard";
+import Pagination from "@/components/pagination";
 
 import { Button } from "@/components/ui/button";
 import { useAddToFavorites, useFavorites, useRemoveFromFavorites } from "@/hooks/useMovies";
@@ -9,7 +11,8 @@ import { Movie } from "@/types/movie";
 import Link from "next/link";
 
 const Favorites = () => {
-  const { data: favorites, isLoading, error } = useFavorites();
+  const [currentPage, setCurrentPage] = useState(1);
+  const { data: favorites } = useFavorites(currentPage);
   
   const addToFavorites = useAddToFavorites();
   const removeFromFavorites = useRemoveFromFavorites();
@@ -22,6 +25,13 @@ const Favorites = () => {
       await addToFavorites.mutateAsync(movie);
     }
   };
+
+  const handlePageChange = (page: number) => {
+    if (page >= 1 && page <= (favorites?.data.totalPages || 1)) {
+      setCurrentPage(page);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
   return (
     <div className="min-h-screen bg-gradient-hero">
       <div className="container mx-auto px-4 py-8">
@@ -32,11 +42,11 @@ const Favorites = () => {
             </h1>
           </div>
           <p className="text-center text-muted-foreground">
-            {favorites?.data.favorites.length} {favorites?.data.favorites.length === 1 ? "movie" : "movies"} saved
+            {favorites?.data.totalResults} {parseInt(favorites?.data.totalResults || '0') === 1 ? "movie" : "movies"} saved
           </p>
         </div>
 
-        {favorites?.data.favorites.length === 0 ? (
+        {parseInt(favorites?.data.totalResults || '0') === 0 ? (
           <div className="text-center py-12">
             <h2 className="text-2xl font-semibold mb-2">No Favorites Yet</h2>
             <p className="text-muted-foreground mb-6">
@@ -49,16 +59,26 @@ const Favorites = () => {
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-            {favorites?.data.favorites.map((movie) => (
-              <MovieCard
-                key={movie.imdbID}
-                movie={movie}
-                isFavorite={true}
-                onToggleFavorite={handleToggleFavorite}
+          <>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+              {favorites?.data.favorites.map((movie) => (
+                <MovieCard
+                  key={movie.imdbID}
+                  movie={movie}
+                  isFavorite={true}
+                  onToggleFavorite={handleToggleFavorite}
+                />
+              ))}
+            </div>
+
+            {favorites?.data.totalPages && favorites.data.totalPages > 1 && (
+              <Pagination
+                currentPage={currentPage}
+                totalPages={favorites.data.totalPages}
+                onPageChange={handlePageChange}
               />
-            ))}
-          </div>
+            )}
+          </>
         )}
       </div>
     </div>
