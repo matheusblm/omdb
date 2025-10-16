@@ -15,7 +15,6 @@ export class MoviesService {
       );
       return response.data.Search || [];
     } catch (error) {
-      console.error(error);
       throw new Error(`Failed to get movie by title: ${error.message}`);
     }
   }
@@ -57,7 +56,7 @@ export class MoviesService {
   }
 
   removeFromFavorites(movieId: string) {
-    const foundMovie = this.favorites.map((movie) => movie.imdbID === movieId);
+    const foundMovie = this.favorites.find((movie) => movie.imdbID === movieId);
     if (!foundMovie) {
       throw new HttpException(
         'Movie not found in favorites',

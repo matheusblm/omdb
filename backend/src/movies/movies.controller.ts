@@ -16,6 +16,9 @@ export class MoviesController {
 
   @Post('favorites')
   addToFavorites(@Body() movieToAdd: MovieDto) {
+    if (!movieToAdd) {
+      return new HttpException('Movie is required', HttpStatus.BAD_REQUEST);
+    }
     return this.moviesService.addToFavorites(movieToAdd);
   }
 
