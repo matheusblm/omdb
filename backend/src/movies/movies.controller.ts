@@ -21,6 +21,9 @@ export class MoviesController {
 
   @Delete('favorites/:imdbID')
   removeFromFavorites(@Param('imdbID') imdbID: string) {
+    if (!imdbID) {
+      return new HttpException('IMDB ID is required', HttpStatus.BAD_REQUEST);
+    }
     return this.moviesService.removeFromFavorites(imdbID);
   }
 
