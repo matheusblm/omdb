@@ -1,5 +1,6 @@
-import { Controller, Get, Post, Delete, Param, Query, Body } from '@nestjs/common';
+import { Controller, Get, Post, Delete, Param, Query, Body, HttpException, HttpStatus } from '@nestjs/common';
 import { MoviesService } from './movies.service';
+import { MovieDto } from './dto/movie.dto';
 
 @Controller('movies')
 export class MoviesController {
@@ -8,14 +9,14 @@ export class MoviesController {
   @Get('search')
   async searchMovies(@Query('q') query: string) {
     if (!query) {
-      return { error: 'Query is required', statusCode: 400 };
+      return new HttpException('Query is required', HttpStatus.BAD_REQUEST) 
     }
     return await this.moviesService.getMovieByTitle(query);
   }
 
   @Post('favorites')
-  addToFavorites(@Body('imdbID') imdbID: string) {
-    return this.moviesService.addToFavorites(imdbID);
+  addToFavorites(@Body() movieToAdd: MovieDto) {
+    return this.moviesService.addToFavorites(movieToAdd);
   }
 
   @Delete('favorites/:imdbID')
