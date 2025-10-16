@@ -1,10 +1,11 @@
 import { Movie, SearchMoviesResponse, FavoritesResponse } from '@/types/movie';
 
-const API_BASE_URL = 'http://localhost:3000/movies';
+const API_BASE_URL = 'http://localhost:3001/movies';
 
 export const movieApi = {
   searchMovies: async (query: string): Promise<SearchMoviesResponse> => {
     const response = await fetch(`${API_BASE_URL}/search?q=${encodeURIComponent(query)}`);
+
     if (!response.ok) {
       throw new Error('Failed to search movies');
     }
