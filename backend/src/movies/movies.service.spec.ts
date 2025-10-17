@@ -130,7 +130,6 @@ describe('MoviesService', () => {
         totalResults: '154'
       };
       
-      // Add movie to favorites first
       const mockMovie = {
         title: 'Test Movie',
         imdbID: 'tt1234567',
